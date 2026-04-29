@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Booking Form</title>
+  <style>
+    :root {
+      --primary: #f4b000;
+      --primary-dark: #d49400;
+      --dark: #1f2937;
+      --muted: #6b7280;
+      --light: #f9fafb;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #fff8e1 0%, #f9fafb 45%, #ffffff 100%);
+      color: var(--dark);
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 24px;
+      padding: 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.16);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #d1d5db;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin: 0 0 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 15px;
+      background: #fff;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(244, 176, 0, 0.16);
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .red-note {
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 800;
+    }
+
+    .option-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .check-row input {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .check-price {
+      font-weight: 800;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+
+
+    .check-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .insurance-row {
+      align-items: flex-start;
+    }
+
+    .insurance-row .check-left {
+      align-items: flex-start;
+    }
+
+    .insurance-note {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.35;
+      max-width: 460px;
+    }
+
+    .summary {
+      position: sticky;
+      top: 20px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 14px;
+    }
+
+    .summary-line strong {
+      text-align: right;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-top: 16px;
+      padding: 16px;
+      background: #111827;
+      color: #fff;
+      border-radius: 16px;
+    }
+
+    .total span {
+      color: #d1d5db;
+      font-size: 14px;
+    }
+
+    .total strong {
+      font-size: 28px;
+      white-space: nowrap;
+    }
+
+    .notice {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      margin-top: 14px;
+    }
+
+    .error-box {
+      display: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .success-box {
+      display: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #111827;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .secondary-btn {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      overflow: hidden;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      text-align: left;
+      padding: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mini-table th {
+      background: #f9fafb;
+      color: #374151;
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    .new-bookings-panel {
+      margin-top: 24px;
+    }
+
+    .bookings-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .booking-item {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .booking-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .booking-title {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .booking-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+
+    .booking-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .booking-total {
+      font-weight: 900;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .delete-booking-btn {
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .booking-message {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow: auto;
+      margin: 10px 0 0;
+    }
+
+    .empty-bookings {
+      color: var(--muted);
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .booking-status {
+      margin-top: 8px;
+      font-weight: 900;
+    }
+
+    .booking-status.pending {
+      color: #a16207;
+    }
+
+    .booking-status.confirmed {
+      color: #166534;
+    }
+
+    .booking-status.denied {
+      color: #991b1b;
+    }
+
+    .booking-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .booking-actions button {
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 10px;
+    }
+
+    .confirm-btn {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .deny-btn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .terms-flash {
+      animation: termsFlash 1.5s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes termsFlash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .terms-error {
+      display: none;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 14px;
+      }
+
+      .hero,
+      .card {
+        border-radius: 18px;
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .total strong {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Car Booking</h1>
+      <p>Complete booking form with rental details, customer information, extras, price calculation, and ready-to-send booking message.</p>
+    </section>
+
+    <form id="bookingForm" class="layout" novalidate>
+      <div>
+        <div id="errorBox" class="error-box"></div>
+
+        <section class="card">
+          <h2>1. Rental Details</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="pickupLocationSelect">Pickup location <span class="required">*</span></label>
+              <select id="pickupLocationSelect" required>
+                <option value="Airport Preveza (PVK)">Airport Preveza (PVK)</option>
+                <option value="custom">Fill here the preferred place</option>
+              </select>
+              <input
+                id="pickupLocationCustom"
+                type="text"
+                placeholder="Write the preferred pickup place"
+                style="display:none; margin-top:8px;"
+              />
+              <input id="pickupLocation" type="hidden" value="Airport Preveza (PVK)" required />
+              <div class="help">Choose Airport Preveza (PVK), or choose “Fill here the preferred place” and type the pickup place.</div>
+            </div>
+
+            <div class="field">
+              <label for="returnLocationSelect">Return location <span class="required">*</span></label>
+              <select id="returnLocationSelect" required>
+                <option value="Airport Preveza (PVK)">Airport Preveza (PVK)</option>
+                <option value="custom">Fill here the preferred place</option>
+              </select>
+              <input
+                id="returnLocationCustom"
+                type="text"
+                placeholder="Write the preferred return place"
+                style="display:none; margin-top:8px;"
+              />
+              <input id="returnLocation" type="hidden" value="Airport Preveza (PVK)" required />
+              <div class="help">By default, return location stays the same as pickup location. Change it only if the return place is different.</div>
+            </div>
+
+            <div class="field">
+              <label for="pickupDate">Pickup date <span class="required">*</span></label>
+              <input id="pickupDate" type="date" required />
+            </div>
+
+            <div class="field">
+              <label for="pickupTime">Pickup time <span class="required">*</span></label>
+              <input id="pickupTime" type="time" required />
+            </div>
+
+            <div class="field">
+              <label for="returnDate">Return date <span class="required">*</span></label>
+              <input id="returnDate" type="date" required />
+            </div>
+
+            <div class="field">
+              <label for="returnTime">Return time <span class="required">*</span></label>
+              <input id="returnTime" type="time" required />
+            </div>
+
+            <div class="field full">
+              <label for="rentalDurationDetails">Rental duration</label>
+              <input id="rentalDurationDetails" type="text" readonly value="0 days, 0 hours, 0 minutes" />
+              <div class="help">Automatically shows the difference between pickup and return date/time.</div>
+            </div>
+
+            <div class="field full">
+              <label for="flightBoat">Flight / boat number</label>
+              <input id="flightBoat" type="text" placeholder="Example: A3 1234 or ferry name" />
+              <div class="help">Useful when pickup is at the airport or port.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. Car Selection</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="carCategory">Car category <span class="required">*</span></label>
+              <select id="carCategory" required>
+                <option value="">Select category</option>
+                <option value="B">Category B – Fiat Panda, Skoda Citigo or similar</option>
+                <option value="C">Category C – Ford Fiesta, Opel Corsa or similar</option>
+                <option value="C1">Category C1 – Skoda Citigo or similar</option>
+                <option value="C2">Category C2 – Hyundai i20, Peugeot 208 or similar</option>
+                <option value="D">Category D – Fiat Tipo or similar</option>
+                <option value="D2">Category D2 – Suzuki Vitara or similar</option>
+                <option value="L">Category L (7-seater) – Dacia Lodgy or similar</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="transmission">Transmission</label>
+              <select id="transmission">
+                <option>Any</option>
+                <option>Manual</option>
+                <option>Automatic</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="seats">Seats</label>
+              <select id="seats">
+                <option>Any</option>
+                <option>2 seats</option>
+                <option>4 seats</option>
+                <option>5 seats</option>
+                <option>7 seats</option>
+                <option>9 seats</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fuel">Fuel type</label>
+              <select id="fuel">
+                <option>Any</option>
+                <option>Petrol</option>
+                <option>Diesel</option>
+                <option>Hybrid</option>
+                <option>Electric</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="preferredCar">Preferred car model</label>
+              <input id="preferredCar" type="text" placeholder="Example: Fiat Panda, Hyundai i10, Nissan Micra" />
+              <div class="red-note">Optional. The final model depends on availability.</div>
+            </div>
+
+            <div class="field full">
+              <label for="preferredPrice">Preferred price</label>
+              <input id="preferredPrice" type="number" min="0" step="1" placeholder="Example: 250" />
+              <div class="red-note">Optional: The client can write the price they prefer, and the company may be able to match it.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>3. Customer Details</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="firstName">First name</label>
+              <input id="firstName" type="text" />
+            </div>
+
+            <div class="field">
+              <label for="lastName">Last name</label>
+              <input id="lastName" type="text" />
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" />
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" type="tel" placeholder="Example: +30 690 000 0000" />
+            </div>
+
+            <div class="field">
+              <label for="country">Country</label>
+              <input id="country" type="text" />
+            </div>
+
+            <div class="field">
+              <label for="driverAge">Driver age</label>
+              <input id="driverAge" type="number" min="25" max="78" />
+              <div class="red-note">The driver must be between 25–78 years old and must have held a driving licence for at least 2 years.</div>
+            </div>
+
+            <div class="field">
+              <label for="licenseYears">Driving license years</label>
+              <input id="licenseYears" type="number" min="2" max="80" />
+            </div>
+
+            <div class="field">
+              <label for="licenseCountry">License country</label>
+              <input id="licenseCountry" type="text" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>4. Extras</h2>
+          <div class="option-list">
+            <label class="check-row">
+              <span class="check-left">
+                <input class="extra" type="checkbox" value="Baby seat" data-price="0" data-type="day" />
+                <span class="check-title">Baby seat</span>
+              </span>
+              <span class="check-price">Free of charge — €0 / day</span>
+            </label>
+
+            <label class="check-row">
+              <span class="check-left">
+                <input class="extra" type="checkbox" value="Booster seat" data-price="0" data-type="day" />
+                <span class="check-title">Booster seat</span>
+              </span>
+              <span class="check-price">Free of charge — €0 / day</span>
+            </label>
+
+            <label class="check-row">
+              <span class="check-left">
+                <input class="extra" type="checkbox" value="Additional driver" data-price="0" data-type="day" />
+                <span class="check-title">Additional driver</span>
+              </span>
+              <span class="check-price">Free of charge — €0 / day</span>
+            </label>
+
+            <label class="check-row insurance-row">
+              <span class="check-left">
+                <input id="plusInsurance" class="extra" type="checkbox" value="Plus insurance" data-type="plus-insurance" />
+                <span class="check-details">
+                  <span class="check-title">Plus insurance</span>
+                  <span id="plusInsuranceNote" class="insurance-note">Select a car category to see the Excess (CDW) reduction.</span>
+                </span>
+              </span>
+              <span id="plusInsurancePrice" class="check-price">€0</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>5. Notes & Confirmation</h2>
+          <div class="grid">
+            <div class="field full">
+              <label for="notes">Special requests</label>
+              <textarea id="notes" placeholder="Hotel address, child seat age, arrival details, payment notes, etc."></textarea>
+            </div>
+
+            <div class="field full" id="termsField">
+              <label class="check-row" style="justify-content:flex-start;">
+                <input id="terms" type="checkbox" required />
+                <span class="check-title terms-flash">I confirm that the booking details are correct and I like to proceed with the booking request. <span class="required">*</span></span>
+              </label>
+              <div id="termsError" class="terms-error">• Please accept the rental terms.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card summary">
+        <h2>Booking Summary</h2>
+
+        <div class="summary-line">
+          <span>Pickup</span>
+          <strong id="summaryPickup">-</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Return</span>
+          <strong id="summaryReturn">-</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Rental duration</span>
+          <strong id="summaryDuration">0 days, 0 hours, 0 minutes</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Car category</span>
+          <strong id="summaryCategory">-</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Plus insurance</span>
+          <strong id="summaryPlusInsurance">Not selected</strong>
+        </div>
+
+        <div class="total">
+          <span>Plus insurance amount</span>
+          <strong id="summaryTotal">€0</strong>
+        </div>
+
+        <div class="notice">
+          Car rental price is not calculated here. This summary shows rental details and the Plus insurance amount only when selected.
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" type="submit">Create Booking Request</button>
+          <button class="secondary-btn" type="button" id="copyBtn">Copy booking to clipboard (πρόχειρο)</button>
+        </div>
+
+        <div id="successBox" class="success-box"></div>
+      </aside>
+    </form>
+
+    <section class="card new-bookings-panel">
+      <h2>New bookings</h2>
+      <div class="help" style="margin-bottom:12px;">Every valid booking request is saved online and shown here automatically.</div>
+      <div id="newBookingsList" class="bookings-list">
+        <div class="empty-bookings">No new bookings yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="new-bookings.js" defer></script>
+  <script src="bookings-admin.js" defer></script>
+
+</body>
+</html>
